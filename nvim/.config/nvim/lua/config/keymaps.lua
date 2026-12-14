@@ -3,8 +3,9 @@ vim.g.mapleader = " "
 vim.keymap.set("i", "<C-c>", "<Esc>") -- anti-arthritis
 vim.keymap.set("n", "Q", "<nop>")     -- stop accidentally closing
 
--- Netrw
-vim.keymap.set("n", "<leader>pv", vim.cmd.Ex)
+-- -- Netrw
+-- -- Deprecated over oil.nvim
+-- vim.keymap.set("n", "<leader>pv", vim.cmd.Ex)
 
 -- Some Cool Text-Editing Magic
 vim.keymap.set("v", "J", ":m '>+1<CR>gv=gv")

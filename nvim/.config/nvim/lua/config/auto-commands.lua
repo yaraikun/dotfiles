@@ -26,11 +26,12 @@ vim.api.nvim_create_autocmd("BufReadPost", {
     end,
 })
 
--- Fix netrw not initializing properly on `nvim .`
-vim.api.nvim_create_autocmd("VimEnter", {
-    callback = function()
-        if vim.fn.argc() == 1 and vim.fn.isdirectory(tostring(vim.fn.argv(0))) == 1 then
-            vim.cmd.Ex()
-        end
-    end,
-})
+-- -- Fix netrw not initializing properly on `nvim .`
+-- -- Deprecated over oil.nvim
+-- vim.api.nvim_create_autocmd("VimEnter", {
+--     callback = function()
+--         if vim.fn.argc() == 1 and vim.fn.isdirectory(tostring(vim.fn.argv(0))) == 1 then
+--             vim.cmd.Ex()
+--         end
+--     end,
+-- })
