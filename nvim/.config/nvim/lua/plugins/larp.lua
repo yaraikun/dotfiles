@@ -24,4 +24,7 @@ require("cord").setup({
     editor = {
         client = "vim",
     },
+    extensions = {
+        "local_time",
+    },
 })
