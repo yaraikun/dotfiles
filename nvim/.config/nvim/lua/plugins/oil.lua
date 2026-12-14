@@ -3,6 +3,8 @@ vim.pack.add({
     { src = "https://github.com/refractalize/oil-git-status.nvim" },
 })
 
+local dired = require("oil.dired")
+
 require("oil").setup({
     default_file_explorer = true,
     delete_to_trash = true,
@@ -55,11 +57,15 @@ require("oil").setup({
         is_always_hidden = function(name)
             return name == ".." or name == ".DS_Store"
         end,
+        highlight_filename = dired.highlight_filename,
     },
 })
 
-require("oil-git-status").setup()
-require("oil.dired").setup()
+require("oil-git-status").setup({
+    show_ignored = false,
+})
+
+dired.setup()
 
 vim.keymap.set("n", "-", "<cmd>Oil<CR>", { desc = "Open parent directory" })
 vim.keymap.set("n", "<leader>pv", "<cmd>Oil<CR>", { desc = "Open parent directory" })
