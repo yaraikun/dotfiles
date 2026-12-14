@@ -114,8 +114,21 @@ alias vim="nvim"
 
 # tmux
 alias ta="tmux a"
-alias tks="tmux kill-server"
 bindkey -s ^f "tmux-sessionizer\n"
+
+# Kill only isolated popup tmux servers
+tkp() {
+  local sock_dir="${TMUX_TMPDIR:-/tmp}/tmux-$(id -u)"
+  for sock in "$sock_dir"/popup-*; do
+    [[ -S "$sock" ]] && tmux -S "$sock" kill-server 2>/dev/null
+  done
+}
+
+# Kill main tmux server AND all popup servers
+tks() {
+  tkp
+  tmux kill-server 2>/dev/null
+}
 
 # git
 alias gistory='history | cut -c 8- | grep g | sort | uniq -c  | sort -n -r | head -n 10'

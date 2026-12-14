@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+
+# Usage: tmux-popupizer <type> <toggle-key>
+# Example: tmux-popupizer popup j
+
+TYPE="${1:-popup}"
+KEY="${2:-g}"
+
+# Ask the parent tmux server directly for the current session name
+PARENT="$(tmux display-message -p '#{session_name}' 2>/dev/null)"
+PARENT="${PARENT:-default}"
+
+# Sanitize parent session name for safe socket/file naming
+SAFE_PARENT="${PARENT//[^a-zA-Z0-9_-]/_}"
+SOCKET="popup-${SAFE_PARENT}-${TYPE}"
+SESSION="${SAFE_PARENT}-${TYPE}"
+CONF="/tmp/tmux-${SOCKET}.conf"
+
+# Write an isolated config for this session's popup server
+cat > "$CONF" <<EOF
+set -g status off
+set -g mouse on
+setw -g mode-keys vi
+
+unbind-key C-b
+set -g prefix C-a
+bind-key C-a send-prefix
+
+bind-key -T copy-mode-vi v send-keys -X begin-selection
+bind-key -T copy-mode-vi y send-keys -X copy-pipe-and-cancel 'xclip -in -selection clipboard'
+
+# Toggle off with prefix + ${KEY}
+bind-key ${KEY} detach-client
+
+# Prevent creating new windows or sessions inside the popup
+unbind-key c
+unbind-key s
+unbind-key w
+unbind-key (
+unbind-key )
+unbind-key L
+EOF
+
+# If already inside this popup server, detach immediately
+if [[ "$TMUX" == *"/tmux-"*"/${SOCKET},"* ]]; then
+    exec tmux -L "$SOCKET" detach-client
+fi
+
+# Start or re-attach to this session's dedicated popup
+exec tmux -L "$SOCKET" -f "$CONF" new-session -A -s "$SESSION"
