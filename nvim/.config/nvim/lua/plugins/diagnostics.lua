@@ -37,10 +37,17 @@ vim.keymap.set('n', '<leader>vdy', function()
         vim.notify('No diagnostic on current line', vim.log.levels.INFO)
         return
     end
+
+    local file = vim.fn.expand('%:.')
+    if file == '' then
+        file = '[No Name]'
+    end
+
     local messages = {}
     for _, d in ipairs(diags) do
-        table.insert(messages, d.message)
+        table.insert(messages, string.format('%s:%d: %s', file, d.lnum + 1, d.message))
     end
+
     local text = table.concat(messages, '\n')
     vim.fn.setreg('+', text)
     vim.notify('Yanked diagnostic to clipboard', vim.log.levels.INFO)
