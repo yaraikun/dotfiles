@@ -28,5 +28,5 @@ require("diffbandit").setup({
 vim.keymap.set("n", "<leader>db", ":DiffBanditCommitPanel<cr>", { silent = true })
 
 vim.keymap.set("n", "<leader>rc", ":RemarkComment<cr>", { silent = true })
-vim.keymap.set("v", "rc", ":'<,'>RemarkComment<cr>", { silent = true })
+vim.keymap.set("v", "<leader>rc", ":'<,'>RemarkComment<cr>", { silent = true })
 vim.keymap.set("n", "<leader>rd", ":RemarkDone<cr>", { silent = true })
