@@ -313,10 +313,5 @@ local function pick_health(items, name, preview_only)
     end
 end
 
-vim.keymap.set("n", "<leader>ch", function()
-    pick_health(default_items, "Checkhealth", true)
-end, { desc = "Pick checkhealth (default)" })
-
-vim.keymap.set("n", "<leader>cH", function()
-    pick_health(get_health_items(), "Checkhealth (All)")
-end, { desc = "Pick checkhealth (all)" })
+vim.keymap.set("n", "<leader>ch", function() pick_health(default_items, "Checkhealth", true) end)
+vim.keymap.set("n", "<leader>cH", function() pick_health(get_health_items(), "Checkhealth (All)") end)
