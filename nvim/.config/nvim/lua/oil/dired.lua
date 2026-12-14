@@ -5,13 +5,39 @@ local ls_ns = vim.api.nvim_create_namespace("oil_ls_virt")
 local buf_state = {}
 local is_setup = false
 
-local function set_winbar_hl()
+local PERM_HIGHLIGHTS = {
+    r = "OilDiredRead",
+    w = "OilDiredWrite",
+    x = "OilDiredExec",
+    s = "OilDiredExec",
+    t = "OilDiredExec",
+    S = "OilDiredRead",
+    T = "OilDiredRead",
+}
+
+local function set_highlights()
     local wb = vim.api.nvim_get_hl(0, { name = "WinBar", link = false })
     vim.api.nvim_set_hl(0, "OilWinBar", {
         fg = wb.fg,
         bg = "NONE",
         bold = wb.bold,
     })
+
+    local links = {
+        OilDiredDir = "Directory",
+        OilDiredLink = "Special",
+        OilDiredDash = "Comment",
+        OilDiredRead = "DiagnosticWarn",
+        OilDiredWrite = "DiagnosticError",
+        OilDiredExec = "DiagnosticOk",
+        OilDiredSize = "Number",
+        OilDiredSizeUnit = "DiagnosticWarn",
+        OilDiredTime = "DiagnosticInfo",
+        OilDiredExecFile = "DiagnosticOk",
+    }
+    for group, target in pairs(links) do
+        vim.api.nvim_set_hl(0, group, { default = true, link = target })
+    end
 end
 
 local function format_available(dir)
@@ -31,15 +57,20 @@ local function format_available(dir)
     return string.format(" (%d %s available)", math.floor(bytes), units[idx])
 end
 
-local function format_size(size)
-    if size >= 1e9 then
-        return string.format("%.1fG", size / 1e9)
-    elseif size >= 1e6 then
-        return string.format("%.1fM", size / 1e6)
-    elseif size >= 1e3 then
-        return string.format("%.1fk", size / 1e3)
+local function format_size_parts(stat)
+    if stat.type == "directory" then
+        return "-", ""
     end
-    return string.format("%d", size)
+
+    local size = stat.size or 0
+    if size >= 1e9 then
+        return string.format("%.1f", size / 1e9), "G"
+    elseif size >= 1e6 then
+        return string.format("%.1f", size / 1e6), "M"
+    elseif size >= 1e3 then
+        return string.format("%.1f", size / 1e3), "k"
+    end
+    return string.format("%d", size), ""
 end
 
 local function format_mtime(sec, current_year)
@@ -47,6 +78,61 @@ local function format_mtime(sec, current_year)
         return vim.fn.strftime("%b %d  %Y", sec)
     end
     return vim.fn.strftime("%b %d %H:%M", sec)
+end
+
+local function append_perm_chunks(chunks, stat_type, perms_str)
+    local type_char = stat_type == "directory" and "d"
+        or (stat_type == "link" and "l" or "-")
+    local type_hl = stat_type == "directory" and "OilDiredDir"
+        or (stat_type == "link" and "OilDiredLink" or "OilDiredDash")
+    table.insert(chunks, { type_char, type_hl })
+
+    local cur_text = ""
+    local cur_hl = nil
+    for i = 1, #perms_str do
+        local ch = perms_str:sub(i, i)
+        local hl = PERM_HIGHLIGHTS[ch] or "OilDiredDash"
+        if hl == cur_hl then
+            cur_text = cur_text .. ch
+        else
+            if cur_hl then
+                table.insert(chunks, { cur_text, cur_hl })
+            end
+            cur_text = ch
+            cur_hl = hl
+        end
+    end
+    if cur_hl then
+        table.insert(chunks, { cur_text, cur_hl })
+    end
+end
+
+local function build_row_chunks(row, max_size)
+    local chunks = {}
+    append_perm_chunks(chunks, row.stat_type, row.perms)
+
+    local pad_len = max_size - (#row.size_num + #row.size_unit)
+    local spacer = string.rep(" ", pad_len + 1)
+    if row.stat_type == "directory" then
+        table.insert(chunks, { spacer .. row.size_num, "OilDiredDash" })
+    else
+        table.insert(chunks, { spacer, "OilDiredDash" })
+        table.insert(chunks, { row.size_num, "OilDiredSize" })
+        if row.size_unit ~= "" then
+            table.insert(chunks, { row.size_unit, "OilDiredSizeUnit" })
+        end
+    end
+
+    table.insert(chunks, { " " .. row.mtime .. " ", "OilDiredTime" })
+    return chunks
+end
+
+local function chunks_width(chunks)
+    local width = 0
+    for _, chunk in ipairs(chunks) do
+        width = width + vim.api.nvim_strwidth(chunk[1])
+    end
+    return width
 end
 
 local function restore_non_oil_win_options(bufnr)
@@ -96,25 +182,25 @@ local function sync_ls_virt_text(bufnr)
     vim.api.nvim_buf_clear_namespace(bufnr, ls_ns, 0, -1)
 
     local lines = vim.api.nvim_buf_get_lines(bufnr, 0, -1, false)
-    local blank_prefix = state.prefix_width > 0
-        and string.rep(" ", state.prefix_width)
+    local blank_chunks = state.prefix_width > 0
+        and { { string.rep(" ", state.prefix_width), "OilDiredDash" } }
         or nil
 
     for lnum, line in ipairs(lines) do
         local id_prefix = line:match("^(/%d+ )")
         if id_prefix then
             local id = tonumber(id_prefix:sub(2, -2))
-            local text = id and state.by_id[id] or blank_prefix
-            if text then
+            local chunks = id and state.by_id[id] or blank_chunks
+            if chunks then
                 vim.api.nvim_buf_set_extmark(bufnr, ls_ns, lnum - 1, #id_prefix, {
-                    virt_text = { { text, "Comment" } },
+                    virt_text = chunks,
                     virt_text_pos = "inline",
                     right_gravity = false,
                 })
             end
-        elseif blank_prefix then
+        elseif blank_chunks then
             vim.api.nvim_buf_set_extmark(bufnr, ls_ns, lnum - 1, 0, {
-                virt_text = { { blank_prefix, "Comment" } },
+                virt_text = blank_chunks,
                 virt_text_pos = "inline",
                 right_gravity = false,
             })
@@ -150,14 +236,14 @@ local function render_ls_virt_text(bufnr)
             if entry and entry.id and entry.id ~= 0 and entry.name then
                 local stat = vim.uv.fs_lstat(dir .. entry.name)
                 if stat then
-                    local type_char = stat.type == "directory" and "d"
-                        or (stat.type == "link" and "l" or "-")
-                    local size = format_size(stat.size or 0)
-                    max_size = math.max(max_size, #size)
+                    local size_num, size_unit = format_size_parts(stat)
+                    max_size = math.max(max_size, #size_num + #size_unit)
                     table.insert(rows, {
                         id = entry.id,
-                        perms = type_char .. perms_mod.mode_to_str(stat.mode),
-                        size = size,
+                        stat_type = stat.type,
+                        perms = perms_mod.mode_to_str(stat.mode),
+                        size_num = size_num,
+                        size_unit = size_unit,
                         mtime = format_mtime(stat.mtime and stat.mtime.sec or 0, current_year),
                     })
                 end
@@ -168,15 +254,10 @@ local function render_ls_virt_text(bufnr)
     local by_id = {}
     local prefix_width = 0
     for _, row in ipairs(rows) do
-        local text = string.format(
-            "%s %" .. max_size .. "s %s ",
-            row.perms,
-            row.size,
-            row.mtime
-        )
-        by_id[row.id] = text
+        local chunks = build_row_chunks(row, max_size)
+        by_id[row.id] = chunks
         if prefix_width == 0 then
-            prefix_width = vim.api.nvim_strwidth(text)
+            prefix_width = chunks_width(chunks)
         end
     end
 
@@ -185,6 +266,23 @@ local function render_ls_virt_text(bufnr)
         prefix_width = prefix_width,
     }
     sync_ls_virt_text(bufnr)
+end
+
+function M.highlight_filename(entry, is_hidden, _, _, bufnr)
+    if is_hidden or entry.type ~= "file" then
+        return nil
+    end
+
+    local dir = require("oil").get_current_dir(bufnr)
+    if not dir then
+        return nil
+    end
+
+    local stat = vim.uv.fs_lstat(dir .. entry.name)
+    if stat and stat.mode and bit.band(stat.mode, 73) ~= 0 then
+        return "OilDiredExecFile"
+    end
+    return nil
 end
 
 function M.winbar()
@@ -207,12 +305,12 @@ function M.setup()
     end
     is_setup = true
 
-    set_winbar_hl()
+    set_highlights()
 
     local group = vim.api.nvim_create_augroup("oil_dired", { clear = true })
     vim.api.nvim_create_autocmd("ColorScheme", {
         group = group,
-        callback = set_winbar_hl,
+        callback = set_highlights,
     })
     vim.api.nvim_create_autocmd({ "BufEnter", "BufWinEnter" }, {
         group = group,
