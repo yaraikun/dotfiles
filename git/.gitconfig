@@ -1,0 +1,28 @@
+[user]
+	name = yaraikun
+	email = evan.calupig@gmail.com
+[credential]
+	helper = store
+[alias]
+	st = status
+    ad = add
+
+    br = branch
+    bra = branch -a
+    brr = branch -r
+
+    co = checkout
+    cob = checkout -b
+
+    ci = commit
+    cia = commit --amend --no-edit
+
+    lg = log --graph --pretty=format:'%Cred%h%Creset -%C(yellow)%d%Creset %s %Cgreen(%cr) %C(bold blue)<%an>%Creset' --abbrev-commit
+[fetch]
+	prune = true
+[merge]
+    ff = true
+[init]
+	defaultBranch = main
+[core]
+	excludesfile = /Users/evanriley/Dotfiles/git/.global-gitignore

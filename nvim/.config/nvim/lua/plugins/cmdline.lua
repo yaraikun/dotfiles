@@ -1,0 +1,23 @@
+vim.pack.add({
+    { src = "https://github.com/rachartier/tiny-cmdline.nvim" },
+})
+
+require("mini.indentscope").setup({
+    symbol = "│",
+    draw = {
+        animation = require("mini.indentscope").gen_animation.none(),
+    },
+})
+
+local hipatterns = require("mini.hipatterns")
+hipatterns.setup({
+    highlighters = {
+        hex_color = hipatterns.gen_highlighter.hex_color(),
+        fixme = { pattern = "FIXME", group = "MiniHipatternsFixme" },
+        hack = { pattern = "HACK", group = "MiniHipatternsHack" },
+        todo = { pattern = "TODO", group = "MiniHipatternsTodo" },
+        note = { pattern = "NOTE", group = "MiniHipatternsNote" },
+    },
+})
+
+require("vim._core.ui2").enable({})

@@ -1,0 +1,149 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+OUTPUT=""
+INPUT_EXTS=()
+EXCLUDES=()
+DRY_RUN=false
+AUTO_CONFIRM=false
+APPEND=false
+
+# -------- Parse args --------
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    -o)
+      shift
+      OUTPUT="${1:-}"
+      ;;
+    --dry-run)
+      DRY_RUN=true
+      ;;
+    --yes)
+      AUTO_CONFIRM=true
+      ;;
+    --append)
+      APPEND=true
+      ;;
+    --exclude)
+      shift
+      # Keep grabbing arguments until we hit another flag or run out
+      while [[ $# -gt 0 && ! "$1" =~ ^- ]]; do
+        EXCLUDES+=("$1")
+        shift
+      done
+      continue # Skip the final shift at the bottom of the loop
+      ;;
+    *)
+      INPUT_EXTS+=("$1")
+      ;;
+  esac
+  [[ $# -gt 0 ]] && shift
+done
+
+# -------- Validation --------
+if [[ -z "$OUTPUT" ]]; then
+  echo "✖ Missing output type. Use -o <ext>"
+  exit 1
+fi
+
+if [[ ${#INPUT_EXTS[@]} -eq 0 ]]; then
+  echo "✖ Provide at least one input extension."
+  exit 1
+fi
+
+TARGET_DIR="convertify"
+mkdir -p "$TARGET_DIR"
+
+echo "--- Configuration ---"
+echo "Output type: .$OUTPUT"
+echo "Input types: ${INPUT_EXTS[*]}"
+echo "Excluding:   ${EXCLUDES[*]:-None}"
+echo "Mode:        $([[ $APPEND == true ]] && echo 'append' || echo 'replace')"
+echo
+
+# -------- Helper: ensure unique filename --------
+get_unique_path() {
+  local path="$1"
+  [[ ! -e "$path" ]] && { printf "%s" "$path"; return; }
+
+  local dir name ext base candidate n=1
+  dir=$(dirname "$path")
+  name=$(basename "$path")
+  ext="${name##*.}"
+  base="${name%.*}"
+
+  while :; do
+    printf -v candidate "%s/%s-%02d.%s" "$dir" "$base" "$n" "$ext"
+    [[ ! -e "$candidate" ]] && { printf "%s" "$candidate"; return; }
+    ((n++))
+  done
+}
+
+# -------- Build Find Command --------
+EXCLUDE_ARGS=()
+if [[ ${#EXCLUDES[@]} -gt 0 ]]; then
+  EXCLUDE_ARGS+=( "(" ) # Start group
+  for i in "${!EXCLUDES[@]}"; do
+    clean_item="${EXCLUDES[$i]#./}"
+    [[ $i -gt 0 ]] && EXCLUDE_ARGS+=( "-o" ) # Add OR between items
+    EXCLUDE_ARGS+=( -path "*/$clean_item/*" -o -name "$clean_item" )
+  done
+  EXCLUDE_ARGS+=( ")" ) # End group
+fi
+
+# -------- Collect files --------
+FILES=()
+for ext in "${INPUT_EXTS[@]}"; do
+  # Build the find call dynamically
+  # We use -prune on excluded dirs for much better performance
+  while IFS= read -r -d '' file; do
+    FILES+=("$file")
+  done < <(
+    if [[ ${#EXCLUDE_ARGS[@]} -gt 0 ]]; then
+      find . \( "${EXCLUDE_ARGS[@]}" \) -prune -o -type f -name "*.$ext" -print0
+    else
+      find . -type f -name "*.$ext" -print0
+    fi
+  )
+done
+
+if [[ ${#FILES[@]} -eq 0 ]]; then
+  echo "✖ No matching files found."
+  exit 1
+fi
+
+echo "Found ${#FILES[@]} file(s) to convert."
+
+# -------- Confirm --------
+if ! $AUTO_CONFIRM; then
+  echo
+  read -rp "Proceed converting to .$OUTPUT? [y/N]: " confirm
+  [[ "$confirm" =~ ^[Yy]$ ]] || { echo "Cancelled."; exit 0; }
+fi
+
+echo
+echo "--- Converting ---"
+for file in "${FILES[@]}"; do
+  # Ignore files already inside the target directory
+  [[ "$file" == "./$TARGET_DIR"* ]] && continue
+
+  base_name=$(basename "$file")
+  if $APPEND; then
+    new_name="${base_name}.${OUTPUT}"
+  else
+    clean_name="${base_name%.*}"
+    new_name="${clean_name}.${OUTPUT}"
+  fi
+
+  new_file_path=$(get_unique_path "${TARGET_DIR}/${new_name}")
+
+  if $DRY_RUN; then
+    echo "[dry-run] Would copy '$file' → '$new_file_path'"
+  else
+    cp "$file" "$new_file_path"
+    echo "Copied '$file' → '$new_file_path'"
+  fi
+done
+
+echo
+echo "✔ Done. All outputs in '$TARGET_DIR/'"

@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd "$(dirname "$0")"
+
+PACKAGES=(
+  git
+  mpv
+  nvim
+  opencode
+  scripts
+  tmux
+  wezterm
+  zsh
+)
+
+stow -R -v -t "$HOME" "${PACKAGES[@]}"

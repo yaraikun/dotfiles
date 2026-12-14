@@ -1,0 +1,51 @@
+-- Netrw
+vim.g.netrw_banner = 0
+
+-- Line Numbers
+vim.opt.nu = true
+vim.opt.relativenumber = true
+-- vim.o.termguicolors = true
+-- vim.o.cursorline = true
+
+-- Column
+vim.opt.colorcolumn = "100"
+vim.opt.signcolumn = "yes"
+
+-- Round Border
+vim.opt.winborder = "rounded"
+
+-- Indent
+vim.opt.tabstop = 4
+vim.opt.softtabstop = 4
+vim.opt.shiftwidth = 4
+vim.opt.expandtab = true
+vim.opt.wrap = false
+vim.opt.smartindent = true
+
+-- Default Splits
+vim.opt.inccommand = "split"
+vim.opt.splitbelow = true
+vim.opt.splitright = true
+vim.opt.laststatus = 3 -- keep one status bar over many splits
+
+-- Search and Grep
+vim.opt.ignorecase = true
+vim.opt.smartcase = true
+vim.opt.hlsearch = true
+vim.opt.incsearch = true
+
+-- Boilerplate
+vim.opt.swapfile = false
+vim.opt.backup = false
+vim.opt.shell = "/bin/bash"
+vim.o.cmdheight = 0
+
+-- Undo
+vim.opt.undodir = os.getenv("HOME") .. "/.vim/undodir"
+vim.opt.undofile = true
+vim.opt.autoread = true
+
+-- Navigation
+vim.opt.isfname:append("@-@")
+vim.opt.guicursor = ""
+vim.opt.scrolloff = 8

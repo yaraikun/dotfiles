@@ -1,0 +1,7 @@
+convertify/
+.opencode/
+
+.DS_Store
+AGENTS.md
+repomix-output.xml
+detailed_issues.json
