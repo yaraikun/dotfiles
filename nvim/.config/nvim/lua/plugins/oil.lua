@@ -2,62 +2,14 @@ vim.pack.add({
     { src = "https://github.com/stevearc/oil.nvim" },
 })
 
-local M = {}
-
-local function set_winbar_hl()
-    local wb = vim.api.nvim_get_hl(0, { name = "WinBar", link = false })
-    vim.api.nvim_set_hl(0, "OilWinBar", {
-        fg = wb.fg,
-        bg = "NONE",
-        bold = wb.bold,
-    })
-end
-
-set_winbar_hl()
-vim.api.nvim_create_autocmd("ColorScheme", {
-    group = vim.api.nvim_create_augroup("oil_winbar_hl", { clear = true }),
-    callback = set_winbar_hl,
-})
-
-local function format_available(dir)
-    local stat = vim.uv.fs_statfs(dir)
-    if not stat or not stat.bavail or not stat.bsize then
-        return ""
-    end
-
-    local bytes = stat.bavail * stat.bsize
-    local units = { "B", "KiB", "MiB", "GiB", "TiB" }
-    local idx = 1
-    while bytes >= 1024 and idx < #units do
-        bytes = bytes / 1024
-        idx = idx + 1
-    end
-
-    return string.format(" (%d %s available)", math.floor(bytes), units[idx])
-end
-
-function M.winbar()
-    local bufnr = vim.api.nvim_win_get_buf(vim.g.statusline_winid)
-    local dir = require("oil").get_current_dir(bufnr)
-    if dir then
-        local path = dir == "/" and "/" or dir:gsub("/$", "")
-        return (" " .. path .. ":" .. format_available(dir)):gsub("%%", "%%%%")
-    end
-    return (" " .. vim.api.nvim_buf_get_name(bufnr)):gsub("%%", "%%%%")
-end
-
 require("oil").setup({
     default_file_explorer = true,
     delete_to_trash = true,
     skip_confirm_for_simple_edits = true,
     constrain_cursor = "name",
-    columns = {
-        { "permissions", highlight = "Comment" },
-        { "size",        align = "right",      highlight = "Comment" },
-        { "mtime",       highlight = "Comment" },
-    },
+    columns = {},
     win_options = {
-        winbar = "%!v:lua.require'plugins.oil'.winbar()",
+        winbar = "%!v:lua.require'oil.dired'.winbar()",
         winhighlight = "WinBar:OilWinBar,WinBarNC:OilWinBar",
     },
     keymaps = {
@@ -66,6 +18,35 @@ require("oil").setup({
         ["<C-h>"] = false,
         ["<C-s>"] = false,
         ["<C-t>"] = false,
+        ["J"] = { "<nop>", mode = { "n", "v" } },
+        ["gJ"] = { "<nop>", mode = { "n", "v" } },
+        ["K"] = { "<nop>", mode = "v" },
+        ["<BS>"] = {
+            function()
+                local col = vim.api.nvim_win_get_cursor(0)[2]
+                local line = vim.api.nvim_get_current_line()
+                local id_prefix = line:match("^(/%d+ )")
+                if id_prefix and col <= #id_prefix then
+                    return ""
+                end
+                return "<BS>"
+            end,
+            mode = "i",
+            expr = true,
+        },
+        ["X"] = {
+            function()
+                local col = vim.api.nvim_win_get_cursor(0)[2]
+                local line = vim.api.nvim_get_current_line()
+                local id_prefix = line:match("^(/%d+ )")
+                if id_prefix and col <= #id_prefix then
+                    return ""
+                end
+                return "X"
+            end,
+            mode = "n",
+            expr = true,
+        },
     },
     view_options = {
         show_hidden = true,
@@ -75,7 +56,7 @@ require("oil").setup({
     },
 })
 
+require("oil.dired").setup()
+
 vim.keymap.set("n", "-", "<cmd>Oil<CR>", { desc = "Open parent directory" })
 vim.keymap.set("n", "<leader>pv", "<cmd>Oil<CR>", { desc = "Open parent directory" })
-
-return M
