@@ -1,5 +1,6 @@
 vim.pack.add({
     { src = "https://github.com/stevearc/oil.nvim" },
+    { src = "https://github.com/refractalize/oil-git-status.nvim" },
 })
 
 require("oil").setup({
@@ -9,6 +10,7 @@ require("oil").setup({
     constrain_cursor = "name",
     columns = {},
     win_options = {
+        signcolumn = "yes:2",
         winbar = "%!v:lua.require'oil.dired'.winbar()",
         winhighlight = "WinBar:OilWinBar,WinBarNC:OilWinBar",
     },
@@ -56,6 +58,7 @@ require("oil").setup({
     },
 })
 
+require("oil-git-status").setup()
 require("oil.dired").setup()
 
 vim.keymap.set("n", "-", "<cmd>Oil<CR>", { desc = "Open parent directory" })

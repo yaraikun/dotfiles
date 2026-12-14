@@ -49,7 +49,7 @@ local function format_mtime(sec, current_year)
     return vim.fn.strftime("%b %d %H:%M", sec)
 end
 
-local function clear_non_oil_winbar(bufnr)
+local function restore_non_oil_win_options(bufnr)
     if not vim.api.nvim_buf_is_valid(bufnr) then
         return
     end
@@ -64,6 +64,10 @@ local function clear_non_oil_winbar(bufnr)
 
     if vim.wo[winid].winbar == OIL_WINBAR then
         vim.wo[winid].winbar = ""
+    end
+
+    if vim.wo[winid].signcolumn == "yes:2" then
+        vim.wo[winid].signcolumn = vim.go.signcolumn
     end
 
     local winhl = vim.wo[winid].winhighlight
@@ -213,7 +217,7 @@ function M.setup()
     vim.api.nvim_create_autocmd({ "BufEnter", "BufWinEnter" }, {
         group = group,
         callback = function(args)
-            clear_non_oil_winbar(args.buf)
+            restore_non_oil_win_options(args.buf)
         end,
     })
     vim.api.nvim_create_autocmd({ "TextChanged", "TextChangedI", "InsertEnter" }, {
