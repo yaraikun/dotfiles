@@ -3,6 +3,7 @@ local M = {}
 local OIL_WINBAR = "%!v:lua.require'oil.dired'.winbar()"
 local ls_ns = vim.api.nvim_create_namespace("oil_ls_virt")
 local buf_state = {}
+local stat_cache = {}
 local is_setup = false
 
 local PERM_HIGHLIGHTS = {
@@ -38,6 +39,21 @@ local function set_highlights()
     for group, target in pairs(links) do
         vim.api.nvim_set_hl(0, group, { default = true, link = target })
     end
+end
+
+local function get_lstat(bufnr, dir, name)
+    local cache = stat_cache[bufnr]
+    if not cache then
+        cache = {}
+        stat_cache[bufnr] = cache
+    end
+
+    local stat = cache[name]
+    if stat == nil then
+        stat = vim.uv.fs_lstat(dir .. name) or false
+        cache[name] = stat
+    end
+    return stat ~= false and stat or nil
 end
 
 local function format_available(dir)
@@ -219,6 +235,7 @@ local function render_ls_virt_text(bufnr)
     local oil = require("oil")
     local dir = oil.get_current_dir(bufnr)
     if not dir then
+        stat_cache[bufnr] = nil
         buf_state[bufnr] = nil
         vim.api.nvim_buf_clear_namespace(bufnr, ls_ns, 0, -1)
         return
@@ -234,7 +251,7 @@ local function render_ls_virt_text(bufnr)
         if line:match("^/%d+ ") then
             local entry = oil.get_entry_on_line(bufnr, lnum)
             if entry and entry.id and entry.id ~= 0 and entry.name then
-                local stat = vim.uv.fs_lstat(dir .. entry.name)
+                local stat = get_lstat(bufnr, dir, entry.name)
                 if stat then
                     local size_num, size_unit = format_size_parts(stat)
                     max_size = math.max(max_size, #size_num + #size_unit)
@@ -250,6 +267,8 @@ local function render_ls_virt_text(bufnr)
             end
         end
     end
+
+    stat_cache[bufnr] = nil
 
     local by_id = {}
     local prefix_width = 0
@@ -278,7 +297,7 @@ function M.highlight_filename(entry, is_hidden, _, _, bufnr)
         return nil
     end
 
-    local stat = vim.uv.fs_lstat(dir .. entry.name)
+    local stat = get_lstat(bufnr, dir, entry.name)
     if stat and stat.mode and bit.band(stat.mode, 73) ~= 0 then
         return "OilDiredExecFile"
     end
@@ -327,6 +346,7 @@ function M.setup()
     vim.api.nvim_create_autocmd("BufUnload", {
         group = group,
         callback = function(args)
+            stat_cache[args.buf] = nil
             buf_state[args.buf] = nil
         end,
     })

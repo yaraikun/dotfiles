@@ -1,14 +1,7 @@
-vim.pack.add({
+local get_conform = require("config.pack").loader({
     { src = "https://github.com/stevearc/conform.nvim" },
-})
-
-local conform = nil
-local function get_conform()
-    if conform then
-        return conform
-    end
-
-    conform = require("conform")
+}, function()
+    local conform = require("conform")
     local web = { "vp_fmt", "prettierd", "prettier", stop_after_first = true }
 
     conform.setup({
@@ -51,7 +44,7 @@ local function get_conform()
     })
 
     return conform
-end
+end)
 
 vim.keymap.set({ "n", "v" }, "<leader>f", function()
     get_conform().format({

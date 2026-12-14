@@ -1,30 +1,30 @@
-vim.pack.add({
+require("config.pack").very_lazy({
     { src = "https://github.com/vyfor/cord.nvim" },
-})
-
-require("cord").setup({
-    display = {
-        theme = "minecraft",
-    },
-    buttons = {
-        {
-            label = "View Repository",
-            url = function(opts)
-                return opts.repo_url
-            end,
+}, function()
+    require("cord").setup({
+        display = {
+            theme = "minecraft",
         },
-    },
-    advanced = {
-        discord = {
-            reconnect = {
-                enabled = true,
+        buttons = {
+            {
+                label = "View Repository",
+                url = function(opts)
+                    return opts.repo_url
+                end,
             },
         },
-    },
-    editor = {
-        client = "vim",
-    },
-    extensions = {
-        "local_time",
-    },
-})
+        advanced = {
+            discord = {
+                reconnect = {
+                    enabled = true,
+                },
+            },
+        },
+        editor = {
+            client = "vim",
+        },
+        extensions = {
+            "local_time",
+        },
+    })
+end)
