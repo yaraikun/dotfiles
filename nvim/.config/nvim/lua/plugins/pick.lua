@@ -46,6 +46,9 @@ pick.setup({
     mappings = {
         move_down = "<C-j>",
         move_up = "<C-k>",
+        scroll_down = "<C-d>",
+        scroll_up = "<C-u>",
+        delete_left = "", -- frees up <C-u> (or remap it to another key)
         toggle_preview = "<F13>",
         toggle_preview_resize = { char = "<C-p>", func = toggle_preview },
     },
