@@ -9,8 +9,6 @@ vim.g.loaded_2html_plugin = 1
 -- Line Numbers
 vim.opt.nu = true
 vim.opt.relativenumber = true
--- vim.o.termguicolors = true
--- vim.o.cursorline = true
 
 -- Column
 vim.opt.colorcolumn = "100"
@@ -46,7 +44,11 @@ vim.opt.shell = "/bin/bash"
 vim.o.cmdheight = 0
 
 -- Undo
-vim.opt.undodir = os.getenv("HOME") .. "/.vim/undodir"
+local undodir = os.getenv("HOME") .. "/.vim/undodir"
+if vim.fn.isdirectory(undodir) == 0 then
+    vim.fn.mkdir(undodir, "p")
+end
+vim.opt.undodir = undodir
 vim.opt.undofile = true
 vim.opt.autoread = true
 
