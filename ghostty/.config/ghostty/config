@@ -1,0 +1,56 @@
+# ==============================================================================
+# Theme & Colors (Exact WezTerm Rose Pine + Pitch Black)
+# ==============================================================================
+background = #000000
+foreground = #e0def4
+cursor-color = #e0def4
+selection-background = #191724
+selection-foreground = #e0def4
+
+palette = 0=#26233a
+palette = 1=#eb6f92
+palette = 2=#9ccfd8
+palette = 3=#f6c177
+palette = 4=#31748f
+palette = 5=#c4a7e7
+palette = 6=#ebbcba
+palette = 7=#e0def4
+palette = 8=#6e6a86
+palette = 9=#eb6f92
+palette = 10=#9ccfd8
+palette = 11=#f6c177
+palette = 12=#31748f
+palette = 13=#c4a7e7
+palette = 14=#ebbcba
+palette = 15=#e0def4
+
+bold-is-bright = false
+window-colorspace = srgb
+
+# ==============================================================================
+# Font (Matches WezTerm Fira Code 18pt Weight)
+# ==============================================================================
+font-family = Fira Code
+font-size = 18
+font-thicken = false
+
+# ==============================================================================
+# Window & Appearance (100% Borderless, No Edge Line, Zero Padding)
+# ==============================================================================
+window-decoration = false
+window-padding-x = 0
+window-padding-y = 0
+window-padding-balance = true
+confirm-close-surface = false
+
+# ==============================================================================
+# Cursor & Performance
+# ==============================================================================
+cursor-style = block
+cursor-style-blink = false
+shell-integration-features = no-cursor
+
+# ==============================================================================
+# Keybindings (Matches WezTerm CMD+SHIFT+] ToggleAlwaysOnTop)
+# ==============================================================================
+keybind = cmd+shift+]=toggle_window_float_on_top

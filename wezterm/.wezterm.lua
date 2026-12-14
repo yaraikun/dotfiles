@@ -1,22 +1,29 @@
 local wezterm = require 'wezterm'
-local config = {}
+local config = wezterm.config_builder()
+
+-- RENDERER & GLYPHS (isolates/fixes macOS dirty-rect ghost box over vertical dividers)
+config.front_end = "Software"
+config.custom_block_glyphs = false
+config.default_cursor_style = "SteadyBlock"
+config.cursor_blink_rate = 0
 
 -- COLORS
+config.color_scheme = 'rose-pine'
 config.colors = {
     background = "black",
 }
-config.color_scheme = 'rose-pine'
 
 -- APPEARANCE
 config.enable_tab_bar = false
 config.window_decorations = "RESIZE"
+config.use_resize_increments = false
 -- config.window_background_opacity = 0.90
 -- config.macos_window_background_blur = 20
 config.window_padding = {
-    left = 0,
-    right = 0,
-    top = 0,
-    bottom = 0,
+    left = 4,
+    right = 4,
+    top = 4,
+    bottom = 4,
 }
 
 -- FONT

@@ -122,6 +122,13 @@ tkp() {
   for sock in "$sock_dir"/popup-*; do
     [[ -S "$sock" ]] && tmux -S "$sock" kill-server 2>/dev/null
   done
+  rm -f /tmp/tmux-popup-*.conf
+}
+
+# Kill main tmux server AND all popup servers
+tks() {
+  tkp
+  tmux kill-server 2>/dev/null
 }
 
 # Kill main tmux server AND all popup servers

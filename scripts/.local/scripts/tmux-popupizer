@@ -4,7 +4,7 @@
 # Example: tmux-popupizer popup j
 
 TYPE="${1:-popup}"
-KEY="${2:-g}"
+KEY="${2:-j}"
 
 # Ask the parent tmux server directly for the current session name
 PARENT="$(tmux display-message -p '#{session_name}' 2>/dev/null)"
@@ -16,8 +16,14 @@ SOCKET="popup-${SAFE_PARENT}-${TYPE}"
 SESSION="${SAFE_PARENT}-${TYPE}"
 CONF="/tmp/tmux-${SOCKET}.conf"
 
-# Write an isolated config for this session's popup server
+# Write an isolated config for this session's popup server:
+# - Hides the status bar completely
+# - Keeps C-a prefix, mouse, and vi copy-mode
+# - Binds C-a <key> to detach (close popup)
+# - Unbinds window/session creation keys so the popup stays single-purpose
 cat > "$CONF" <<EOF
+set -g default-terminal "tmux-256color"
+set -ag terminal-overrides ",*:RGB"
 set -g status off
 set -g mouse on
 setw -g mode-keys vi
@@ -46,5 +52,6 @@ if [[ "$TMUX" == *"/tmux-"*"/${SOCKET},"* ]]; then
     exec tmux -L "$SOCKET" detach-client
 fi
 
-# Start or re-attach to this session's dedicated popup
-exec tmux -L "$SOCKET" -f "$CONF" new-session -A -s "$SESSION"
+# Unset TMUX so the nested popup server starts completely isolated
+unset TMUX
+tmux -L "$SOCKET" -f "$CONF" new-session -A -s "$SESSION"
