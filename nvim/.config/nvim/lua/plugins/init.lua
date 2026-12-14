@@ -1,5 +1,5 @@
 -- mini actually kinda good
-vim.pack.add({
+require("config.pack").add({
     { src = "https://github.com/nvim-mini/mini.nvim" },
 })
 

@@ -1,4 +1,4 @@
-vim.pack.add({
+require("config.pack").add({
     { src = "https://github.com/stevearc/oil.nvim" },
     { src = "https://github.com/refractalize/oil-git-status.nvim" },
 })

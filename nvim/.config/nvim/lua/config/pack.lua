@@ -1,5 +1,7 @@
 local M = {}
 
+local CONFIRM = false
+
 local function spec_names(specs)
     local names = {}
     for _, spec in ipairs(specs) do
@@ -15,7 +17,7 @@ local function register_lazy(specs)
     if not specs or #specs == 0 then
         return {}
     end
-    vim.pack.add(specs, { load = function() end })
+    vim.pack.add(specs, { confirm = CONFIRM, load = function() end })
     return spec_names(specs)
 end
 
@@ -23,6 +25,10 @@ local function packadd_all(names)
     for _, name in ipairs(names) do
         vim.cmd.packadd(name)
     end
+end
+
+function M.add(specs)
+    vim.pack.add(specs, { confirm = CONFIRM })
 end
 
 function M.very_lazy(specs, fn)
