@@ -9,6 +9,10 @@
       "rev": "d016443b1275c990cb7b278777e1129ee403191f",
       "src": "https://github.com/stevearc/conform.nvim"
     },
+    "cord.nvim": {
+      "rev": "85f295e43550bc968b66d95d8bfd6e12bb17df08",
+      "src": "https://github.com/vyfor/cord.nvim"
+    },
     "diffbandit.nvim": {
       "rev": "a4619d364fd3f250de8e1e8398503b533e697ee3",
       "src": "https://github.com/CoreyKaylor/diffbandit.nvim"
