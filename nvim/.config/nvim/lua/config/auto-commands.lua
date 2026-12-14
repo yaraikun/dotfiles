@@ -11,6 +11,9 @@ vim.api.nvim_create_autocmd("TextYankPost", {
 -- Restore cursor to file position in previous editing session
 vim.api.nvim_create_autocmd("BufReadPost", {
     callback = function(args)
+        if vim.bo[args.buf].buftype ~= "" then
+            return
+        end
         local mark = vim.api.nvim_buf_get_mark(args.buf, '"')
         local line_count = vim.api.nvim_buf_line_count(args.buf)
         if mark[1] > 0 and mark[1] <= line_count then
