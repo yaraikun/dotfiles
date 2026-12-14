@@ -42,9 +42,6 @@ vim.keymap.set("n", "<leader>u", function()
 end)
 vim.keymap.set("n", "U", "<c-r>", { silent = true })
 
--- Increment Decrement (experiment, will probably remove)
-vim.keymap.set("n", "<leader>a", "<C-a>")
-
 -- Clear
 vim.keymap.set("n", "<C-q>", function()
     local mc_ns = vim.api.nvim_create_namespace("nvim.multicursor")

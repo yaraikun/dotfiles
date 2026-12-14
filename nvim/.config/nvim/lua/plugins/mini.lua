@@ -1,7 +1,3 @@
-vim.pack.add({
-    { src = "https://github.com/rachartier/tiny-cmdline.nvim" },
-})
-
 local ai = require("mini.ai")
 ai.setup({
     -- treesitter textobjects af/if function, ac/ic class
