@@ -1,5 +1,5 @@
 local pick = require("mini.pick")
-local preview = require("plugins.pick.preview")
+local preview = require("pick.preview")
 local uv = vim.uv or vim.loop
 
 local default_items = {

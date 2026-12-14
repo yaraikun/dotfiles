@@ -1,6 +1,6 @@
 local pick = require("mini.pick")
-local preview = require("plugins.pick.preview")
-local pick_harpoon = require("plugins.pick.harpoon")
+local preview = require("pick.preview")
+local pick_harpoon = require("pick.harpoon")
 
 preview.setup()
 
@@ -27,7 +27,7 @@ pick.setup({
     },
 })
 
-require("plugins.pick.health")
+require("pick.health")
 
 local function grep_expand(expr)
     local pattern = vim.fn.expand(expr)
@@ -46,6 +46,7 @@ vim.keymap.set("n", "<C-p>", function()
         pick.builtin.files()
     end
 end, { desc = "Pick project files" })
+
 vim.keymap.set("n", "<leader>pf", function() pick.builtin.files() end, { desc = "Pick files" })
 vim.keymap.set("n", "<leader>ps", function() pick.builtin.grep() end, { desc = "Pick grep" })
 vim.keymap.set("n", "<leader>pws", function() grep_expand("<cword>") end, { desc = "Pick grep word" })
