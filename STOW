@@ -10,7 +10,7 @@ PACKAGES=(
   opencode
   scripts
   tmux
-  wezterm
+  ghostty
   zsh
 )
 

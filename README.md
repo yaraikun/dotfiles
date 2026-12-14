@@ -5,7 +5,6 @@
 <a href="https://www.gnu.org/software/stow/"><img src="https://img.shields.io/badge/GNU_Stow-Symlinks-A42E2B?style=flat-square&logo=gnu&logoColor=white" alt="GNU Stow" /></a>
 <a href="https://neovim.io/"><img src="https://img.shields.io/badge/Neovim-Editor-57A143?style=flat-square&logo=neovim&logoColor=white" alt="Neovim" /></a>
 <a href="https://github.com/tmux/tmux"><img src="https://img.shields.io/badge/tmux-Multiplexer-1BB91F?style=flat-square&logo=tmux&logoColor=white" alt="tmux" /></a>
-<a href="https://wezfurlong.org/wezterm/"><img src="https://img.shields.io/badge/WezTerm-Terminal-4E49EE?style=flat-square&logo=wezterm&logoColor=white" alt="WezTerm" /></a>
 <a href="https://www.zsh.org/"><img src="https://img.shields.io/badge/Zsh-Shell-F15A24?style=flat-square&logo=zsh&logoColor=white" alt="Zsh" /></a>
 <a href="https://git-scm.com/"><img src="https://img.shields.io/badge/Git-VCS-F05032?style=flat-square&logo=git&logoColor=white" alt="Git" /></a>
 
@@ -33,7 +32,7 @@ Each top-level directory mirrors `$HOME` and links into place with GNU Stow.
 | `opencode` | `~/.config/opencode/`       | OpenCode configuration and custom skills                   |
 | `scripts`  | `~/.local/scripts/`         | Custom shell scripts (`tmux-sessionizer`, `puller`, etc.)  |
 | `tmux`     | `~/.tmux.conf`              | Prefix `C-a`, vim pane navigation, and sessionizer binds   |
-| `wezterm`  | `~/.wezterm.lua`            | Rose Pine theme, Fira Code font, and window settings       |
+| `ghostty`  | `~/.config/ghostty/`        | Rose Pine theme, Fira Code font, and window settings       |
 | `zsh`      | `~/.zshrc`                  | Oh My Zsh, aliases, `fzf`, `eza`, `bat`, and PATH exports  |
 
 ## Quick Setup
