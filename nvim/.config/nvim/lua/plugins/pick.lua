@@ -1,5 +1,6 @@
 local pick = require("mini.pick")
 local preview = require("plugins.pick-preview")
+local pick_harpoon = require("plugins.pick-harpoon")
 
 preview.setup()
 
@@ -10,10 +11,15 @@ pick.setup({
         scroll_down = "<C-d>",
         scroll_up = "<C-u>",
         delete_left = "",
+        choose_marked = "<M-q>",
         toggle_preview = preview.TOGGLE_PREVIEW_KEY,
         toggle_preview_resize = {
             char = "<C-p>",
             func = preview.toggle,
+        },
+        add_marked_to_harpoon = {
+            char = "<M-h>",
+            func = pick_harpoon.add_marked,
         },
     },
     window = {
