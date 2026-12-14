@@ -5,9 +5,10 @@ SEARCH_PATHS=(
     "$HOME/Dotfiles"
     "$HOME/Download"
     "$HOME/Projects"
+    "$HOME/GitHub"
     "$HOME/Personal"
-    "$HOME/School/"
-    "$HOME/School/TERM-07"
+    "$HOME/School"
+    "$HOME/School/TERM-08"
 )
 
 if [[ $# -eq 1 ]]; then
