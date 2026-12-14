@@ -1,7 +1,3 @@
--- -- Netrw
--- -- Deprecated over oil.nvim
--- vim.g.netrw_banner = 0
-
 -- Line Numbers
 vim.opt.nu = true
 vim.opt.relativenumber = true
