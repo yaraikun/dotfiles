@@ -16,16 +16,21 @@ require("remark").setup({
 	},
 })
 
-require("diffbandit").setup({
-	git = {
-		panel = {
-			width = 30,
-			view = "tree",
-		},
-	},
-})
-
-vim.keymap.set("n", "<leader>db", ":DiffBanditCommitPanel<cr>", { silent = true })
+local diffbandit_ready = false
+vim.keymap.set("n", "<leader>db", function()
+	if not diffbandit_ready then
+		diffbandit_ready = true
+		require("diffbandit").setup({
+			git = {
+				panel = {
+					width = 30,
+					view = "tree",
+				},
+			},
+		})
+	end
+	vim.cmd("DiffBanditCommitPanel")
+end, { silent = true })
 
 vim.keymap.set("n", "<leader>rc", ":RemarkComment<cr>", { silent = true })
 vim.keymap.set("v", "<leader>rc", ":'<,'>RemarkComment<cr>", { silent = true })

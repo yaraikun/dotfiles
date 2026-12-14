@@ -51,6 +51,7 @@ cursor-style-blink = false
 shell-integration-features = no-cursor
 
 # ==============================================================================
-# Keybindings (Matches WezTerm CMD+SHIFT+] ToggleAlwaysOnTop)
+# Keybindings
 # ==============================================================================
 keybind = cmd+shift+]=toggle_window_float_on_top
+macos-option-as-alt = true
