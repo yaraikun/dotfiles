@@ -4,6 +4,8 @@ local OIL_WINBAR = "%!v:lua.require'oil.dired'.winbar()"
 local ls_ns = vim.api.nvim_create_namespace("oil_ls_virt")
 local buf_state = {}
 local stat_cache = {}
+local avail_cache = {}
+local pending_render = {}
 local is_setup = false
 
 local PERM_HIGHLIGHTS = {
@@ -15,6 +17,17 @@ local PERM_HIGHLIGHTS = {
   S = "OilDiredRead",
   T = "OilDiredRead",
 }
+
+local function is_local_oil_buf(bufnr)
+  if not vim.api.nvim_buf_is_valid(bufnr) then
+    return false
+  end
+  if vim.bo[bufnr].filetype ~= "oil" then
+    return false
+  end
+  local name = vim.api.nvim_buf_get_name(bufnr)
+  return vim.startswith(name, "oil://")
+end
 
 local function set_highlights()
   local wb = vim.api.nvim_get_hl(0, { name = "WinBar", link = false })
@@ -50,15 +63,16 @@ local function get_lstat(bufnr, dir, name)
 
   local stat = cache[name]
   if stat == nil then
-    stat = vim.uv.fs_lstat(dir .. name) or false
+    local full_path = vim.fs.joinpath(dir, name)
+    stat = vim.uv.fs_lstat(full_path) or false
     cache[name] = stat
   end
   return stat ~= false and stat or nil
 end
 
-local function format_available(dir)
-  local stat = vim.uv.fs_statfs(dir)
-  if not stat or not stat.bavail or not stat.bsize then
+local function compute_available(dir)
+  local ok, stat = pcall(vim.uv.fs_statfs, dir)
+  if not ok or not stat or not stat.bavail or not stat.bsize then
     return ""
   end
 
@@ -71,6 +85,16 @@ local function format_available(dir)
   end
 
   return string.format(" (%d %s available)", math.floor(bytes), units[idx])
+end
+
+local function get_available(bufnr, dir)
+  local cached = avail_cache[bufnr]
+  if cached and cached.dir == dir then
+    return cached.text
+  end
+  local text = compute_available(dir)
+  avail_cache[bufnr] = { dir = dir, text = text }
+  return text
 end
 
 local function format_size_parts(stat)
@@ -127,7 +151,7 @@ local function build_row_chunks(row, max_size)
   local chunks = {}
   append_perm_chunks(chunks, row.stat_type, row.perms)
 
-  local pad_len = max_size - (#row.size_num + #row.size_unit)
+  local pad_len = math.max(0, max_size - (#row.size_num + #row.size_unit))
   local spacer = string.rep(" ", pad_len + 1)
   if row.stat_type == "directory" then
     table.insert(chunks, { spacer .. row.size_num, "OilDiredDash" })
@@ -151,6 +175,19 @@ local function chunks_width(chunks)
   return width
 end
 
+local function clean_winhighlight(winhl)
+  if not winhl or not winhl:find("OilWinBar", 1, true) then
+    return nil
+  end
+  local kept = {}
+  for part in winhl:gmatch("[^,]+") do
+    if part ~= "WinBar:OilWinBar" and part ~= "WinBarNC:OilWinBar" then
+      table.insert(kept, part)
+    end
+  end
+  return table.concat(kept, ",")
+end
+
 local function restore_non_oil_win_options(bufnr)
   if not vim.api.nvim_buf_is_valid(bufnr) then
     return
@@ -159,34 +196,26 @@ local function restore_non_oil_win_options(bufnr)
     return
   end
 
-  local winid = vim.api.nvim_get_current_win()
-  if vim.api.nvim_win_get_buf(winid) ~= bufnr then
-    return
-  end
+  for _, winid in ipairs(vim.fn.win_findbuf(bufnr)) do
+    if vim.api.nvim_win_is_valid(winid) then
+      if vim.wo[winid].winbar == OIL_WINBAR then
+        vim.wo[winid].winbar = ""
+      end
 
-  if vim.wo[winid].winbar == OIL_WINBAR then
-    vim.wo[winid].winbar = ""
-  end
+      if vim.wo[winid].signcolumn == "yes:2" then
+        vim.wo[winid].signcolumn = vim.go.signcolumn
+      end
 
-  if vim.wo[winid].signcolumn == "yes:2" then
-    vim.wo[winid].signcolumn = vim.go.signcolumn
-  end
-
-  local winhl = vim.wo[winid].winhighlight
-  if winhl:find("OilWinBar", 1, true) then
-    local cleaned = winhl
-      :gsub(",?WinBar:OilWinBar", "")
-      :gsub(",?WinBarNC:OilWinBar", "")
-      :gsub("^,", "")
-    vim.wo[winid].winhighlight = cleaned
+      local cleaned = clean_winhighlight(vim.wo[winid].winhighlight)
+      if cleaned ~= nil then
+        vim.wo[winid].winhighlight = cleaned
+      end
+    end
   end
 end
 
 local function sync_ls_virt_text(bufnr)
-  if not vim.api.nvim_buf_is_valid(bufnr) then
-    return
-  end
-  if vim.bo[bufnr].filetype ~= "oil" or vim.b[bufnr].oil_rendering then
+  if not is_local_oil_buf(bufnr) or vim.b[bufnr].oil_rendering then
     return
   end
 
@@ -225,10 +254,7 @@ local function sync_ls_virt_text(bufnr)
 end
 
 local function render_ls_virt_text(bufnr)
-  if not vim.api.nvim_buf_is_valid(bufnr) then
-    return
-  end
-  if vim.bo[bufnr].filetype ~= "oil" or vim.b[bufnr].oil_rendering then
+  if not is_local_oil_buf(bufnr) or vim.b[bufnr].oil_rendering then
     return
   end
 
@@ -237,9 +263,13 @@ local function render_ls_virt_text(bufnr)
   if not dir then
     stat_cache[bufnr] = nil
     buf_state[bufnr] = nil
+    avail_cache[bufnr] = nil
     vim.api.nvim_buf_clear_namespace(bufnr, ls_ns, 0, -1)
     return
   end
+
+  -- Refresh cached disk availability when directory renders
+  avail_cache[bufnr] = { dir = dir, text = compute_available(dir) }
 
   local perms_mod = require("oil.adapters.files.permissions")
   local current_year = vim.fn.strftime("%Y")
@@ -275,9 +305,7 @@ local function render_ls_virt_text(bufnr)
   for _, row in ipairs(rows) do
     local chunks = build_row_chunks(row, max_size)
     by_id[row.id] = chunks
-    if prefix_width == 0 then
-      prefix_width = chunks_width(chunks)
-    end
+    prefix_width = math.max(prefix_width, chunks_width(chunks))
   end
 
   buf_state[bufnr] = {
@@ -287,8 +315,19 @@ local function render_ls_virt_text(bufnr)
   sync_ls_virt_text(bufnr)
 end
 
+local function schedule_render(bufnr)
+  if pending_render[bufnr] then
+    return
+  end
+  pending_render[bufnr] = true
+  vim.schedule(function()
+    pending_render[bufnr] = nil
+    render_ls_virt_text(bufnr)
+  end)
+end
+
 function M.highlight_filename(entry, is_hidden, _, _, bufnr)
-  if is_hidden or entry.type ~= "file" then
+  if is_hidden or entry.type ~= "file" or not is_local_oil_buf(bufnr) then
     return nil
   end
 
@@ -305,15 +344,20 @@ function M.highlight_filename(entry, is_hidden, _, _, bufnr)
 end
 
 function M.winbar()
-  local bufnr = vim.api.nvim_win_get_buf(vim.g.statusline_winid)
+  local winid = vim.g.statusline_winid
+  if not winid or not vim.api.nvim_win_is_valid(winid) then
+    return ""
+  end
+
+  local bufnr = vim.api.nvim_win_get_buf(winid)
   if vim.bo[bufnr].filetype ~= "oil" then
     return ""
   end
 
   local dir = require("oil").get_current_dir(bufnr)
-  if dir then
+  if dir and is_local_oil_buf(bufnr) then
     local path = dir == "/" and "/" or dir:gsub("/$", "")
-    return (" " .. path .. ":" .. format_available(dir)):gsub("%%", "%%%%")
+    return (" " .. path .. ":" .. get_available(bufnr, dir)):gsub("%%", "%%%%")
   end
   return (" " .. vim.api.nvim_buf_get_name(bufnr)):gsub("%%", "%%%%")
 end
@@ -337,6 +381,16 @@ function M.setup()
       restore_non_oil_win_options(args.buf)
     end,
   })
+  vim.api.nvim_create_autocmd("User", {
+    group = group,
+    pattern = "OilEnter",
+    callback = function(args)
+      local bufnr = args.data and args.data.buf or args.buf
+      if bufnr then
+        schedule_render(bufnr)
+      end
+    end,
+  })
   vim.api.nvim_create_autocmd({ "TextChanged", "TextChangedI", "InsertEnter" }, {
     group = group,
     callback = function(args)
@@ -348,6 +402,8 @@ function M.setup()
     callback = function(args)
       stat_cache[args.buf] = nil
       buf_state[args.buf] = nil
+      avail_cache[args.buf] = nil
+      pending_render[args.buf] = nil
     end,
   })
 
@@ -355,7 +411,7 @@ function M.setup()
   local orig_set_highlights = oil_util.set_highlights
   rawset(oil_util, "set_highlights", function(bufnr, highlights)
     orig_set_highlights(bufnr, highlights)
-    render_ls_virt_text(bufnr)
+    schedule_render(bufnr)
   end)
 end
 
