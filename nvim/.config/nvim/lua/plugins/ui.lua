@@ -1,5 +1,40 @@
 return {
   {
+    "nvim-mini/mini.nvim",
+    lazy = false,
+    priority = 900,
+    config = function()
+      require("mini.icons").setup()
+      MiniIcons.mock_nvim_web_devicons()
+    end,
+  },
+  {
+    "nvim-lualine/lualine.nvim",
+    lazy = false,
+    config = function()
+      local custom_theme = require("lualine.themes.auto")
+      for _, mode in pairs(custom_theme) do
+        if mode.b and mode.c then
+          mode.b = vim.deepcopy(mode.c)
+        end
+      end
+
+      require("lualine").setup({
+        options = {
+          theme = custom_theme,
+        },
+        sections = {
+          lualine_b = { "branch", "diff" },
+          lualine_a = {},
+          lualine_c = { "filename" },
+          lualine_x = { "filetype" },
+          lualine_y = { "diagnostics" },
+          lualine_z = {},
+        },
+      })
+    end,
+  },
+  {
     "rachartier/tiny-cmdline.nvim",
     event = "VeryLazy",
     config = function()
@@ -29,10 +64,22 @@ return {
       hipatterns.setup({
         highlighters = {
           hex_color = hipatterns.gen_highlighter.hex_color(),
-          fixme = { pattern = "FIXME", group = "MiniHipatternsFixme" },
-          hack = { pattern = "HACK", group = "MiniHipatternsHack" },
-          todo = { pattern = "TODO", group = "MiniHipatternsTodo" },
-          note = { pattern = "NOTE", group = "MiniHipatternsNote" },
+          fixme = {
+            pattern = "FIXME",
+            group = "MiniHipatternsFixme",
+          },
+          hack = {
+            pattern = "HACK",
+            group = "MiniHipatternsHack",
+          },
+          todo = {
+            pattern = "TODO",
+            group = "MiniHipatternsTodo",
+          },
+          note = {
+            pattern = "NOTE",
+            group = "MiniHipatternsNote",
+          },
         },
       })
     end,
