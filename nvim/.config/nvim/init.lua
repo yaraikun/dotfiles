@@ -1,3 +1,3 @@
 vim.loader.enable()
 require("config")
-require("plugins")
+require("config.pack").setup("plugins")

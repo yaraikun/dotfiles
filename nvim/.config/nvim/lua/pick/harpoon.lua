@@ -33,7 +33,7 @@ function M.add_marked()
         return false
     end
 
-    local list = require("plugins.harpoon").get():list()
+    local list = require("harpoon"):list()
 
     for _, item in ipairs(marked) do
         local path, lnum, col = get_item_location(item)

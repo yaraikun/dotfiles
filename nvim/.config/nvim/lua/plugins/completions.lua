@@ -1,8 +1,11 @@
-require("config.pack").very_lazy({
-    { src = "https://github.com/saghen/blink.cmp",            version = vim.version.range("*") },
-    { src = "https://github.com/rafamadriz/friendly-snippets" },
-}, function()
-    require("blink.cmp").setup({
+return {
+    "saghen/blink.cmp",
+    version = vim.version.range("*"),
+    event = "VeryLazy",
+    dependencies = {
+        "rafamadriz/friendly-snippets",
+    },
+    opts = {
         signature = {
             enabled = true,
         },
@@ -31,5 +34,5 @@ require("config.pack").very_lazy({
             keymap = { preset = "inherit" },
             completion = { menu = { auto_show = true } },
         },
-    })
-end)
+    },
+}

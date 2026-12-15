@@ -1,29 +1,32 @@
-require("config.pack").very_lazy({
-    { src = "https://github.com/neovim/nvim-lspconfig" },
-    { src = "https://github.com/b0o/SchemaStore.nvim" },
-}, function()
-    vim.lsp.enable({
-        "lua_ls",
-        "tsgo",
-        "clangd",
-        "marksman",
-        "bashls",
-    })
-
-    vim.api.nvim_create_autocmd("LspAttach", {
-        group = vim.api.nvim_create_augroup("user_lsp_attach", { clear = true }),
-        callback = function(event)
-            local opts = { buffer = event.buf }
-            vim.keymap.set("n", "gd", function() vim.lsp.buf.definition() end, opts)
-            vim.keymap.set("n", "gD", function() vim.lsp.buf.declaration() end, opts)
-            vim.keymap.set("n", "gi", function() vim.lsp.buf.implementation() end, opts)
-            vim.keymap.set("n", "gt", function() vim.lsp.buf.type_definition() end, opts)
-            vim.keymap.set("n", "K", function() vim.lsp.buf.hover() end, opts)
-            vim.keymap.set("n", "<leader>vws", function() vim.lsp.buf.workspace_symbol() end, opts)
-            vim.keymap.set("n", "<leader>vca", function() vim.lsp.buf.code_action() end, opts)
-            vim.keymap.set("n", "<leader>vrr", function() vim.lsp.buf.references() end, opts)
-            vim.keymap.set("n", "<leader>vrn", function() vim.lsp.buf.rename() end, opts)
-            vim.keymap.set("i", "<C-h>", function() vim.lsp.buf.signature_help() end, opts)
-        end,
-    })
-end)
+return {
+    "neovim/nvim-lspconfig",
+    event = "VeryLazy",
+    dependencies = {
+        "b0o/SchemaStore.nvim",
+    },
+    config = function()
+        vim.lsp.enable({
+            "lua_ls",
+            "tsgo",
+            "clangd",
+            "marksman",
+            "bashls",
+        })
+        vim.api.nvim_create_autocmd("LspAttach", {
+            group = vim.api.nvim_create_augroup("user_lsp_attach", { clear = true }),
+            callback = function(event)
+                local opts = { buffer = event.buf }
+                vim.keymap.set("n", "gd", function() vim.lsp.buf.definition() end, opts)
+                vim.keymap.set("n", "gD", function() vim.lsp.buf.declaration() end, opts)
+                vim.keymap.set("n", "gi", function() vim.lsp.buf.implementation() end, opts)
+                vim.keymap.set("n", "gt", function() vim.lsp.buf.type_definition() end, opts)
+                vim.keymap.set("n", "K", function() vim.lsp.buf.hover() end, opts)
+                vim.keymap.set("n", "<leader>vws", function() vim.lsp.buf.workspace_symbol() end, opts)
+                vim.keymap.set("n", "<leader>vca", function() vim.lsp.buf.code_action() end, opts)
+                vim.keymap.set("n", "<leader>vrr", function() vim.lsp.buf.references() end, opts)
+                vim.keymap.set("n", "<leader>vrn", function() vim.lsp.buf.rename() end, opts)
+                vim.keymap.set("i", "<C-h>", function() vim.lsp.buf.signature_help() end, opts)
+            end,
+        })
+    end,
+}

@@ -10,6 +10,7 @@ vim.api.nvim_create_autocmd("TextYankPost", {
 
 -- Restore cursor to file position in previous editing session
 vim.api.nvim_create_autocmd("BufReadPost", {
+    group = vim.api.nvim_create_augroup("restore_cursor", { clear = true }),
     callback = function(args)
         if vim.bo[args.buf].buftype ~= "" then
             return

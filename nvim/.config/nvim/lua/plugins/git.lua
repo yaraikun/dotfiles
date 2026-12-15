@@ -1,40 +1,40 @@
-local pack = require("config.pack")
-
-pack.very_lazy({
-    { src = "https://github.com/lewis6991/gitsigns.nvim" },
-    { src = "https://github.com/smnatale/remark.nvim" },
-}, function()
-    require("gitsigns").setup({
-        current_line_blame = true,
-    })
-
-    require("remark").setup({
-        open = "current",
-        github = {
-            mode = "run",
-            open = true,
+return {
+    {
+        "lewis6991/gitsigns.nvim",
+        event = "VeryLazy",
+        opts = {
+            current_line_blame = true,
         },
-    })
-end)
-
-local load_diffbandit = pack.loader({
-    { src = "https://github.com/CoreyKaylor/diffbandit.nvim" },
-}, function()
-    require("diffbandit").setup({
-        git = {
-            panel = {
-                width = 30,
-                view = "tree",
+    },
+    {
+        "smnatale/remark.nvim",
+        event = "VeryLazy",
+        keys = {
+            { "<leader>rc", ":RemarkComment<cr>",      silent = true },
+            { "<leader>rc", ":'<,'>RemarkComment<cr>", mode = "v",   silent = true },
+            { "<leader>rd", ":RemarkDone<cr>",         silent = true },
+        },
+        opts = {
+            open = "current",
+            github = {
+                mode = "run",
+                open = true,
             },
         },
-    })
-end)
-
-vim.keymap.set("n", "<leader>db", function()
-    load_diffbandit()
-    vim.cmd("DiffBanditCommitPanel")
-end, { silent = true })
-
-vim.keymap.set("n", "<leader>rc", ":RemarkComment<cr>", { silent = true })
-vim.keymap.set("v", "<leader>rc", ":'<,'>RemarkComment<cr>", { silent = true })
-vim.keymap.set("n", "<leader>rd", ":RemarkDone<cr>", { silent = true })
+    },
+    {
+        "CoreyKaylor/diffbandit.nvim",
+        cmd = "DiffBanditCommitPanel",
+        keys = {
+            { "<leader>db", "<cmd>DiffBanditCommitPanel<cr>", silent = true },
+        },
+        opts = {
+            git = {
+                panel = {
+                    width = 30,
+                    view = "tree",
+                },
+            },
+        },
+    },
+}
