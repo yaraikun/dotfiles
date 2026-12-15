@@ -63,6 +63,15 @@ return {
           mode = "n",
           expr = true,
         },
+        ["<leader>e"] = {
+          desc = "Open current directory in Finder",
+          callback = function()
+            local dir = require("oil").get_current_dir()
+            if dir then
+              vim.ui.open(dir)
+            end
+          end,
+        },
       },
       view_options = {
         show_hidden = true,
