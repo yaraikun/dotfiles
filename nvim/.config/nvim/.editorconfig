@@ -1,0 +1,28 @@
+root = true
+
+[*]
+charset                  = utf-8
+end_of_line              = lf
+insert_final_newline     = true
+trim_trailing_whitespace = true
+
+[*.lua]
+indent_style                         = space
+indent_size                          = 2
+continuation_indent                  = 2
+max_line_length                      = 100
+quote_style                          = double
+trailing_table_separator             = smart
+call_arg_parentheses                 = keep
+space_around_table_field_list        = true
+space_before_inline_comment          = 1
+align_call_args                      = false
+align_function_params                = false
+align_continuous_assign_statement    = true
+align_continuous_rect_table_field    = true
+align_continuous_line_space          = 2
+align_if_branch                      = false
+align_array_table                    = true
+align_continuous_similar_call_args   = true
+align_continuous_inline_comment      = true
+never_indent_before_if_condition     = false

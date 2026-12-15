@@ -1,38 +1,38 @@
 return {
-    "saghen/blink.cmp",
-    version = vim.version.range("*"),
-    event = "VeryLazy",
-    dependencies = {
-        "rafamadriz/friendly-snippets",
+  "saghen/blink.cmp",
+  version = vim.version.range("*"),
+  event = "VeryLazy",
+  dependencies = {
+    "rafamadriz/friendly-snippets",
+  },
+  opts = {
+    signature = {
+      enabled = true,
     },
-    opts = {
-        signature = {
-            enabled = true,
-        },
-        keymap = {
-            preset = "default",
-            ["<tab>"] = { "accept", "fallback" },
-            ["<c-space>"] = { "show" },
-            ["<C-j>"] = { "select_next", "fallback" },
-            ["<C-k>"] = { "select_prev", "fallback" },
-        },
-        fuzzy = {
-            implementation = "rust",
-        },
-        completion = {
-            ghost_text = {
-                enabled = true,
-            },
-            menu = {
-                auto_show = false,
-            },
-            documentation = {
-                auto_show = true,
-            },
-        },
-        cmdline = {
-            keymap = { preset = "inherit" },
-            completion = { menu = { auto_show = true } },
-        },
+    keymap = {
+      preset = "default",
+      ["<tab>"] = { "accept", "fallback" },
+      ["<c-space>"] = { "show" },
+      ["<C-j>"] = { "select_next", "fallback" },
+      ["<C-k>"] = { "select_prev", "fallback" },
     },
+    fuzzy = {
+      implementation = "rust",
+    },
+    completion = {
+      ghost_text = {
+        enabled = true,
+      },
+      menu = {
+        auto_show = false,
+      },
+      documentation = {
+        auto_show = true,
+      },
+    },
+    cmdline = {
+      keymap = { preset = "inherit" },
+      completion = { menu = { auto_show = true } },
+    },
+  },
 }
