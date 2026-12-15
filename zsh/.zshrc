@@ -131,12 +131,6 @@ tks() {
   tmux kill-server 2>/dev/null
 }
 
-# Kill main tmux server AND all popup servers
-tks() {
-  tkp
-  tmux kill-server 2>/dev/null
-}
-
 # git
 alias gistory='history | cut -c 8- | grep g | sort | uniq -c  | sort -n -r | head -n 10'
 
