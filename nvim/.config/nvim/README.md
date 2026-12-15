@@ -10,16 +10,16 @@
   <a href="https://www.lua.org/"><img src="https://img.shields.io/badge/Lua-~2k_Lines-2C2D72?style=flat-square&logo=lua&logoColor=white" alt="Lua" /></a>
   <a href="https://neovim.io/doc/user/pack.html"><img src="https://img.shields.io/badge/Package_Manager-vim.pack-57A143?style=flat-square&logo=neovim&logoColor=white" alt="vim.pack" /></a>
   <a href="https://rosepinetheme.com/"><img src="https://img.shields.io/badge/Theme-Ros%C3%A9_Pine-EB6F92?style=flat-square" alt="Rosé Pine" /></a>
-  <a href="#"><img src="https://img.shields.io/badge/Startup-40--80ms_(M1_Pro)-F6C177?style=flat-square" alt="Startup Time" /></a>
+  <a href="#"><img src="https://img.shields.io/badge/Startup-30--60ms_(M1_Pro)-F6C177?style=flat-square" alt="Startup Time" /></a>
 </div>
 
 ---
 
-###### Rewrite as of 12-14-26 (~23 plugins, ~2,000 lines of Lua, 40–80ms startup on a 16GB M1 Pro)
+###### Rewrite as of 12-16-26 (~23 plugins, ~2k lines of Lua, 30–60ms startup on a 16GB M1 Pro)
 
 ---
 
-> **Note to self:** Add a new plugin by following `lua/config/pack.lua` (`add`, `very_lazy`, `on_event`, or `loader`). Don't turn `lua/plugins/` back into an unorganized dumping ground.
+> **Note to self:** Add a new plugin by returning a declarative spec in `lua/plugins/` (`event`, `ft`, `cmd`, `keys`, `opts`/`config`) handled by `lua/config/pack.lua`. Don't turn `lua/plugins/` back into an unorganized dumping ground.
 
 ## Table of Contents
 
@@ -28,11 +28,11 @@
   - [Customizing `mini.pick`](#customizing-minipick)
   - [Cleaning up the directory structure](#cleaning-up-the-directory-structure)
   - [From `netrw` to Emacs Dired in `oil.nvim`](#from-netrw-to-emacs-dired-in-oilnvim)
-  - [Chasing 40–80ms & building `pack.lua`](#chasing-4080ms--building-packlua)
+  - [Chasing 30–60ms & building `pack.lua`](#chasing-3060ms--building-packlua)
   - [What I actually got out of it](#what-i-actually-got-out-of-it)
 - [Architecture](#architecture)
 - [What Makes This Setup Different](#what-makes-this-setup-different)
-  - [1. Standardized Native Lazy-Loading (`lua/config/pack.lua`)](#1-standardized-native-lazy-loading-luaconfigpacklua)
+  - [1. Declarative Native Lazy-Loading (`lua/config/pack.lua`)](#1-declarative-native-lazy-loading-luaconfigpacklua)
   - [2. Emacs Dired Mode for `oil.nvim` (`lua/oil/dired.lua`)](#2-emacs-dired-mode-for-oilnvim-luaoildiredlua)
   - [3. Custom `mini.pick` Extensions (`lua/pick/`)](#3-custom-minipick-extensions-luapick)
 - [Keymaps Cheat Sheet](#keymaps-cheat-sheet)
@@ -58,9 +58,9 @@ Once I wrote a second and third picker module (`pick/preview.lua`, `pick/harpoon
 
 From there, I tackled file navigation. I've always been a `netrw` defender—never saw the point of persistent file trees (even before watching Prime). File trees feel like clicky toys; `netrw` just gets out of the way when I need to create a file or directory without spinning up a tmux popup. Still, editing the filesystem like a text buffer with `oil.nvim` is hard to beat for mass refactors and renames. Because I missed Emacs `dired` (basically `netrw` on steroids) and couldn't find a solid port in Neovim, I built my own `dired` layer on top of `oil.nvim`—complete with permissions, human-readable file sizes, timestamps, free disk space in the winbar, and executable highlighting. Combined with native multicursors and Vim motions, manipulating files feels genuinely fun.
 
-### Chasing 40–80ms & building `pack.lua`
+### Chasing 30–60ms & building `pack.lua`
 
-When everything finally worked, startup sat around **120–180ms**. Naturally, I used "calculating milliseconds lost over a lifetime" as a productive excuse to procrastinate on actual projects. Optimizing files one by one brought it down to **70–100ms**, then **50–90ms**, until my plugin files turned into an unreadable mess of boilerplate autocmds. I extracted and standardized those patterns into `lua/config/pack.lua` so every plugin follows the exact same uniform loading contract, landing at **40–80ms**.
+When everything finally worked, startup sat around **120–180ms**. Naturally, I used "calculating milliseconds lost over a lifetime" as a productive excuse to procrastinate on actual projects. Optimizing files one by one brought it down to **70–100ms**, then **50–90ms**, until my plugin files turned into an unreadable mess of boilerplate autocmds. I extracted and standardized those patterns into `lua/config/pack.lua` so every plugin follows the exact same uniform loading contract, landing at **30–60ms**.
 
 ### What I actually got out of it
 
@@ -70,21 +70,21 @@ Looking back, I could have stayed on `lazy.nvim` and gotten similar numbers with
 
 ## Architecture
 
-Everything is split cleanly between core editor configuration, thin plugin entrypoints, and standalone custom modules.
+Everything is split cleanly between core editor configuration, declarative plugin specs, and standalone custom modules.
 
 ```text
 nvim/
-├── init.lua                  # Enables vim.loader bytecode cache, bootstraps config & plugins
+├── init.lua                  # Bootstraps lua/config
 ├── nvim-pack-lock.json       # Native vim.pack lockfile
 ├── lsp/
 │   └── lua_ls.lua            # Native vim.lsp server overrides
 └── lua/
     ├── config/
-    │   ├── init.lua          # Loads keymaps, options, and auto-commands
+    │   ├── init.lua          # Enables vim.loader, loads core config & pack.setup("plugins")
     │   ├── options.lua       # Editor settings & disabled built-in legacy plugins
     │   ├── keymaps.lua       # Core motions, quickfix/loclist nav, native undotree
     │   ├── auto-commands.lua # Yank highlight & cursor position restore
-    │   └── pack.lua          # Custom lazy-loading wrapper around vim.pack
+    │   └── pack.lua          # Declarative lazy-loading wrapper around vim.pack
     ├── oil/
     │   └── dired.lua         # Emacs Dired-inspired virtual text & winbar layer for oil.nvim
     ├── pick/
@@ -92,24 +92,23 @@ nvim/
     │   ├── harpoon.lua       # Bridge to send marked mini.pick items straight to Harpoon
     │   └── health.lua        # Interactive :checkhealth picker with debounced live preview
     └── plugins/
-        ├── init.lua          # Eagerly loads mini.nvim, auto-discovers plugin modules
-        └── *.lua             # Thin, uniform plugin specs using config.pack
+        └── *.lua             # Declarative plugin specs auto-discovered by config.pack
 ```
 
 ---
 
 ## What Makes This Setup Different
 
-### 1. Standardized Native Lazy-Loading (`lua/config/pack.lua`)
+### 1. Declarative Native Lazy-Loading (`lua/config/pack.lua`)
 
-Instead of an external plugin manager or scattered `vim.api.nvim_create_autocmd` boilerplate, `pack.lua` wraps `vim.pack.add(..., { load = function() end })` into four explicit lifecycle primitives.
+Instead of an external plugin manager or scattered `vim.api.nvim_create_autocmd` boilerplate, `pack.lua` auto-discovers declarative specs in `lua/plugins/` and wraps `vim.pack.add` + `vim.cmd.packadd` with priority ordering, dependency resolution, `virtual` specs, and an on-demand `package.loaders` hook.
 
-| Primitive | Trigger | Loaded Plugins |
+| Trigger | Mechanism | Loaded Plugins |
 | :--- | :--- | :--- |
-| `pack.add(specs)` | Eager (startup) | `rose-pine`, `mini.nvim`, `oil.nvim`, `lualine.nvim`, `nvim-treesitter` |
-| `pack.very_lazy(specs, fn)` | `UIEnter` (`vim.schedule_wrap`) | `blink.cmp`, `nvim-lspconfig`, `gitsigns.nvim`, `quicker.nvim`, `cord.nvim`, `tiny-cmdline.nvim` |
-| `pack.on_event(specs, events, fn, pattern)` | Single-shot autocmd | `tiny-inline-diagnostic.nvim` (`LspAttach`/`DiagnosticChanged`), `mdkite.nvim` (`FileType markdown`) |
-| `pack.loader(specs, fn)` | Memoized JIT function (on keypress) | `harpoon2`, `conform.nvim`, `diffbandit.nvim` |
+| `lazy = false` (or no trigger) | Eager at startup, sorted by `priority` | `rose-pine`, `mini.nvim`, `mini-pick` (virtual), `oil.nvim`, `lualine.nvim`, `nvim-treesitter` |
+| `event = "VeryLazy"` | Scheduled after `UIEnter` | `blink.cmp`, `nvim-lspconfig`, `gitsigns.nvim`, `remark.nvim`, `quicker.nvim`, `cord.nvim`, `tiny-cmdline.nvim`, `mini-editing` & `mini-ui` (virtual) |
+| `event` / `ft` | Single-shot autocmds with event replay & `ftdetect` | `tiny-inline-diagnostic.nvim` (`LspAttach`/`DiagnosticChanged`), `mdkite.nvim` (`ft = "markdown"`) |
+| `keys` / `cmd` | Stub keymaps & user commands that load JIT | `harpoon2`, `conform.nvim`, `diffbandit.nvim` |
 
 ### 2. Emacs Dired Mode for `oil.nvim` (`lua/oil/dired.lua`)
 
@@ -147,11 +146,14 @@ Built around `mini.pick`'s single-window design rather than fighting it.
 | `n` | `<leader>vca` / `<leader>vrn` / `<leader>vrr` | LSP code action, rename, references |
 | `n` | `<leader>vd` / `<leader>vdy` | Open diagnostic float / yank line diagnostic to clipboard |
 | `n, v` | `<leader>f` | Format buffer or range via `conform.nvim` (LSP fallback) |
+| `n` | `<leader>m` | Toggle `mini.splitjoin` |
 | `n` | `<leader>u` | Toggle built-in `nvim.undotree` |
 | `n` | `<leader>db` | Open `diffbandit.nvim` commit panel |
+| `n, v` | `<leader>rc` / `<leader>rd` | Add review comment / finish review via `remark.nvim` |
 | `n` | `<C-q>` | Clear multicursor namespaces and search highlights |
 
 > **Inside `mini.pick`:** `<C-j>` / `<C-k>` move selection, `<C-p>` toggles & resizes preview, `<M-q>` sends marked items to quickfix, and `<M-h>` sends marked items to Harpoon.
+> **Inside `oil.nvim`:** `<leader>e` opens the current directory in Finder.
 
 ---
 
