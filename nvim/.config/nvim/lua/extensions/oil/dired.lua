@@ -1,6 +1,6 @@
 local M = {}
 
-local OIL_WINBAR = "%!v:lua.require'oil.dired'.winbar()"
+local OIL_WINBAR = "%!v:lua.require'extensions.oil.dired'.winbar()"
 local ls_ns = vim.api.nvim_create_namespace("oil_ls_virt")
 local buf_state = {}
 local stat_cache = {}

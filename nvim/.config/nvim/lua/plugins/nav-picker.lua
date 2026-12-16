@@ -7,8 +7,8 @@ return {
   },
   config = function()
     local pick = require("mini.pick")
-    local preview = require("pick.preview")
-    local pick_harpoon = require("pick.harpoon")
+    local preview = require("extensions.pick.preview")
+    local pick_harpoon = require("extensions.pick.harpoon")
 
     preview.setup()
 
@@ -21,15 +21,15 @@ return {
         delete_left = "",
         choose_marked = "<M-q>",
         toggle_preview = preview.TOGGLE_PREVIEW_KEY,
-        toggle_preview_resize = { char = "<C-p>", func = preview.toggle, },
-        add_marked_to_harpoon = { char = "<M-h>", func = pick_harpoon.add_marked, },
+        toggle_preview_resize = { char = "<C-p>", func = preview.toggle },
+        add_marked_to_harpoon = { char = "<M-h>", func = pick_harpoon.add_marked },
       },
       window = {
         config = preview.window_config,
       },
     })
 
-    require("pick.health")
+    require("extensions.pick.health")
 
     local function grep_expand(expr)
       local pattern = vim.fn.expand(expr)
@@ -47,7 +47,7 @@ return {
       else
         pick.builtin.files()
       end
-    end, {desc = "Pick project files",})
+    end, { desc = "Pick project files" })
     vim.keymap.set("n", "<leader>pf",  function() pick.builtin.files() end)
     vim.keymap.set("n", "<leader>ps",  function() pick.builtin.grep() end)
     vim.keymap.set("n", "<leader>pws", function() grep_expand("<cword>") end)

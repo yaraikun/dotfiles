@@ -9,7 +9,7 @@ return {
     { "<leader>pv", "<cmd>Oil<CR>", desc = "Open parent directory" },
   },
   config = function()
-    local dired = require("oil.dired")
+    local dired = require("extensions.oil.dired")
 
     require("oil").setup({
       default_file_explorer = true,
@@ -19,7 +19,7 @@ return {
       columns = {},
       win_options = {
         signcolumn = "yes:2",
-        winbar = "%!v:lua.require'oil.dired'.winbar()",
+        winbar = "%!v:lua.require'extensions.oil.dired'.winbar()",
         winhighlight = "WinBar:OilWinBar,WinBarNC:OilWinBar",
       },
       keymaps = {
