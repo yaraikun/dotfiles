@@ -68,6 +68,9 @@ return {
       { "/",  mode = "n" },
       { "?",  mode = "n" },
     },
-    opts = {},
+    opts = {
+      nearest_only = true,
+      nearest_float_when = "never",
+    },
   },
 }
