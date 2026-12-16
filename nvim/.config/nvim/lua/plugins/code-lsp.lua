@@ -1,9 +1,6 @@
 return {
   "neovim/nvim-lspconfig",
   event = "VeryLazy",
-  dependencies = {
-    "b0o/SchemaStore.nvim",
-  },
   config = function()
     vim.lsp.enable({
       "lua_ls",
