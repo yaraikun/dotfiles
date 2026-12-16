@@ -11,25 +11,6 @@ return {
   config = function()
     local dired = require("oil.dired")
 
-    local function guard_prefix_delete(key)
-      local col = vim.api.nvim_win_get_cursor(0)[2]
-      local line = vim.api.nvim_get_current_line()
-      local id_prefix = line:match("^(/%d+ )")
-      if not id_prefix then
-        return key
-      end
-
-      local count = math.max(1, vim.v.count)
-      if col <= #id_prefix then
-        return ""
-      end
-      if key == "X" and (col - count) < #id_prefix then
-        local allowed = col - #id_prefix
-        return allowed > 0 and (tostring(allowed) .. "X") or ""
-      end
-      return key
-    end
-
     require("oil").setup({
       default_file_explorer = true,
       delete_to_trash = true,
@@ -51,26 +32,21 @@ return {
         ["gJ"] = { "<nop>", mode = { "n", "v" } },
         ["<BS>"] = {
           function()
-            return guard_prefix_delete("<BS>")
+            return dired.guard_prefix_delete("<BS>")
           end,
           mode = "i",
           expr = true,
         },
         ["X"] = {
           function()
-            return guard_prefix_delete("X")
+            return dired.guard_prefix_delete("X")
           end,
           mode = "n",
           expr = true,
         },
         ["<leader>e"] = {
           desc = "Open current directory in Finder",
-          callback = function()
-            local dir = require("oil").get_current_dir()
-            if dir then
-              vim.ui.open(dir)
-            end
-          end,
+          callback = dired.open_in_finder,
         },
       },
       view_options = {

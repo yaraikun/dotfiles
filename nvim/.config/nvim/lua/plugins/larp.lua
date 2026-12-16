@@ -1,5 +1,4 @@
 return {
-
   "vyfor/cord.nvim",
   event = "VeryLazy",
   opts = {
@@ -28,5 +27,4 @@ return {
       "local_time",
     },
   },
-
 }

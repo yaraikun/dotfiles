@@ -1,5 +1,18 @@
 return {
   {
+    "rose-pine/neovim",
+    lazy = false,
+    priority = 1000,
+    config = function()
+      require("rose-pine").setup({
+        styles = {
+          transparency = true,
+        },
+      })
+      vim.cmd("colorscheme rose-pine")
+    end,
+  },
+  {
     "nvim-mini/mini.nvim",
     lazy = false,
     priority = 900,
@@ -64,22 +77,10 @@ return {
       hipatterns.setup({
         highlighters = {
           hex_color = hipatterns.gen_highlighter.hex_color(),
-          fixme = {
-            pattern = "FIXME",
-            group = "MiniHipatternsFixme",
-          },
-          hack = {
-            pattern = "HACK",
-            group = "MiniHipatternsHack",
-          },
-          todo = {
-            pattern = "TODO",
-            group = "MiniHipatternsTodo",
-          },
-          note = {
-            pattern = "NOTE",
-            group = "MiniHipatternsNote",
-          },
+          fixme     = { pattern = "FIXME", group = "MiniHipatternsFixme" },
+          hack      = { pattern = "HACK", group = "MiniHipatternsHack" },
+          todo      = { pattern = "TODO", group = "MiniHipatternsTodo" },
+          note      = { pattern = "NOTE", group = "MiniHipatternsNote" },
         },
       })
     end,
