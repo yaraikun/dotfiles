@@ -94,6 +94,10 @@
     "tiny-inline-diagnostic.nvim": {
       "rev": "02804864ff560cf99be11ba4e5a0a7ef62f8593b",
       "src": "https://github.com/rachartier/tiny-inline-diagnostic.nvim"
+    },
+    "workspace-diagnostics.nvim": {
+      "rev": "ea93521c0344fa2530c6f6da8b059d1b944ca550",
+      "src": "https://github.com/artemave/workspace-diagnostics.nvim"
     }
   }
 }
