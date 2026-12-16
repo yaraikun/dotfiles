@@ -1,5 +1,7 @@
 local M = {}
 
+local SPINNER = { "⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏" }
+
 function M.run(runs)
   runs = runs or 10
   local baseline_ms = 1500 -- Typical IDE/Electron startup (~1.5s)
@@ -7,9 +9,7 @@ function M.run(runs)
   local times = {}
   local running_sum = 0
   local tmp = vim.fn.tempname()
-  local log_step = math.max(1, math.floor(runs / 10))
-
-  vim.api.nvim_echo({ { ("Bench: starting %d runs..."):format(runs), "ModeMsg" } }, true, {})
+  local progress_id = nil
 
   local function fmt_int(n)
     return tostring(math.floor(n)):reverse():gsub("(%d%d%d)", "%1,"):reverse():gsub("^,", "")
@@ -17,12 +17,15 @@ function M.run(runs)
 
   local function report_progress(done, last_ms)
     local pct = math.floor((done / runs) * 100)
-    local bar_width = 12
+    local bar_width = 16
     local filled = math.floor((done / runs) * bar_width)
     local bar = string.rep("█", filled) .. string.rep("░", bar_width - filled)
     local avg_so_far = #times > 0 and (running_sum / #times) or 0
+    local is_done = done >= runs
+    local icon = is_done and "✓" or SPINNER[(done % #SPINNER) + 1]
 
-    local msg = ("Bench [%s] %d/%d (%d%%) | Last: %.2fms | Avg: %.2fms"):format(
+    local msg = ("%s Bench [%s] %d/%d (%d%%) | Last: %.2fms | Avg: %.2fms"):format(
+      icon,
       bar,
       done,
       runs,
@@ -31,9 +34,14 @@ function M.run(runs)
       avg_so_far
     )
 
-    local log_to_messages = (done % log_step == 0) or (done == runs)
-    vim.api.nvim_echo({ { msg, "ModeMsg" } }, log_to_messages, {})
-    vim.cmd("redraw")
+    progress_id = vim.api.nvim_echo({ { msg, "ModeMsg" } }, false, {
+      id = progress_id,
+      kind = "progress",
+      source = "bench",
+      title = "Bench",
+      status = is_done and "success" or "running",
+      percent = pct,
+    })
   end
 
   local function get_plugin_info()
@@ -261,6 +269,7 @@ function M.run(runs)
     end)
   end
 
+  report_progress(0, 0)
   run(1)
 end
 
