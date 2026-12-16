@@ -106,7 +106,9 @@ function M.run(runs)
     local ram_gb = (uv.get_total_memory() or 0) / (1024 ^ 3)
     local rss_mb = (uv.resident_set_memory() or 0) / (1024 ^ 2)
     local uname = uv.os_uname()
-    local os_str = ("%s %s (%s)"):format(uname.sysname, uname.release, uname.machine)
+    local os_str = uname
+      and ("%s %s (%s)"):format(uname.sysname, uname.release, uname.machine)
+      or "Unknown"
 
     local plugin_str, plugin_count = get_plugin_info()
     local loc, file_count = get_config_stats()
@@ -209,7 +211,7 @@ function M.run(runs)
 
     local ns = vim.api.nvim_create_namespace("nvim_bench")
     for _, hl in ipairs(highlights) do
-      vim.api.nvim_buf_add_highlight(buf, ns, hl[4], hl[1], hl[2], hl[3])
+      vim.hl.range(buf, ns, hl[4], { hl[1], hl[2] }, { hl[1], hl[3] })
     end
 
     vim.bo[buf].modifiable = false
