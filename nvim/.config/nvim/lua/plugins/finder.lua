@@ -21,14 +21,8 @@ return {
         delete_left = "",
         choose_marked = "<M-q>",
         toggle_preview = preview.TOGGLE_PREVIEW_KEY,
-        toggle_preview_resize = {
-          char = "<C-p>",
-          func = preview.toggle,
-        },
-        add_marked_to_harpoon = {
-          char = "<M-h>",
-          func = pick_harpoon.add_marked,
-        },
+        toggle_preview_resize = { char = "<C-p>", func = preview.toggle, },
+        add_marked_to_harpoon = { char = "<M-h>", func = pick_harpoon.add_marked, },
       },
       window = {
         config = preview.window_config,
@@ -53,38 +47,11 @@ return {
       else
         pick.builtin.files()
       end
-    end, {
-      desc = "Pick project files",
-    })
-
-    vim.keymap.set("n", "<leader>pf", function()
-      pick.builtin.files()
-    end, {
-      desc = "Pick files",
-    })
-
-    vim.keymap.set("n", "<leader>ps", function()
-      pick.builtin.grep()
-    end, {
-      desc = "Pick grep",
-    })
-
-    vim.keymap.set("n", "<leader>pws", function()
-      grep_expand("<cword>")
-    end, {
-      desc = "Pick grep word",
-    })
-
-    vim.keymap.set("n", "<leader>pWs", function()
-      grep_expand("<cWORD>")
-    end, {
-      desc = "Pick grep WORD",
-    })
-
-    vim.keymap.set("n", "<leader>vh", function()
-      pick.builtin.help()
-    end, {
-      desc = "Pick help tags",
-    })
+    end, {desc = "Pick project files",})
+    vim.keymap.set("n", "<leader>pf",  function() pick.builtin.files() end)
+    vim.keymap.set("n", "<leader>ps",  function() pick.builtin.grep() end)
+    vim.keymap.set("n", "<leader>pws", function() grep_expand("<cword>") end)
+    vim.keymap.set("n", "<leader>pWs", function() grep_expand("<cWORD>") end)
+    vim.keymap.set("n", "<leader>vh",  function() pick.builtin.help() end)
   end,
 }
